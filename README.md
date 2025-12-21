@@ -1,97 +1,153 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# PocketGuru
 
-# Getting Started
+PocketGuru is a local-first personal finance companion built with **React Native 0.83** and **TypeScript**. It helps you keep tabs on budgets, expenses, savings goals, and live gold prices without sending sensitive data to third‑party clouds. The app favors calm UI cues, actionable insights, and privacy-first defaults (biometric auth, encrypted storage, offline support).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- **Financial Dashboard** – net worth snapshot, surplus/deficit trend, top categories, savings rate, 50/30/20 hints.
+- **Income & Expenses** – quick add flows, recurring transactions, location hints, photo receipts + OCR, CSV/PDF export.
+- **Budgets** – monthly/quarterly/annual envelopes, “near limit” warnings, unused rollover, visual progress.
+- **Savings & Goals** – bucketized goals, windfall advisor, emergency-fund coverage, milestone nudges, serenity copy.
+- **Gold Tracker** – live quotes from GoldAPI, range/volatility analytics, holdings performance, alerts, buy/sell watch zones.
+- **Security & Privacy** – biometric unlock, encrypted async storage, no analytics, offline-first architecture, local backups.
+- **Utilities** – React Navigation tab stack, Victory Native charts, Notifee notifications, SQLite storage, Expo asset/font stubs removed.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
-npm start
+## Project Structure
 
-# OR using Yarn
-yarn start
+```
+NewApp/
+├── android/               # Native Android project
+├── ios/                   # Native iOS project
+├── src/
+│   ├── components/        # Reusable UI atoms/molecules
+│   ├── data/              # Static fixtures + seed data
+│   ├── hooks/             # React hooks (finance, gold, savings...)
+│   ├── models/            # TypeScript interfaces & enums
+│   ├── navigation/        # React Navigation stacks/tabs
+│   ├── providers/         # Context providers (FinanceProvider, Theme)
+│   ├── screens/           # Feature screens (Dashboard, Expenses, Savings, Gold, Income, Advisor, Settings)
+│   ├── services/          # API clients, OCR service, notifications
+│   ├── storage/           # SQLite repositories, secure storage helpers
+│   ├── theme/             # Light/dark palettes, typography, spacing tokens
+│   └── App.tsx            # Root entrypoint
+├── .env.example           # Required environment variables template
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Prerequisites
 
-### Android
+| Dependency        | Version / Notes                                        |
+|-------------------|--------------------------------------------------------|
+| Node.js           | **>= 20.19.4** (aligns with React Native 0.83 support) |
+| npm               | v10+ (or Yarn 1.22+, but npm is default)               |
+| Java JDK          | 17 LTS (for Android builds)                            |
+| Android Studio    | Flamingo+ w/ SDK 34+                                   |
+| Xcode (macOS)     | 15+ (for iOS builds)                                   |
+| Watchman (macOS)  | Optional, speeds up Metro                              |
 
-```sh
-# Using npm
-npm run android
+Ensure you’ve followed the official [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) guide for your platform.
 
-# OR using Yarn
-yarn android
-```
+---
 
-### iOS
+## Installation & Setup
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+1. **Clone and install dependencies**
+   ```bash
+   git clone <repo-url> pocketguru
+   cd pocketguru
+   npm install
+   ```
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+2. **Configure environment variables**
+   - Duplicate `.env.example` to `.env`.
+   - Fill in values:
+     ```ini
+     GOLD_API_BASE_URL=https://www.goldapi.io/api
+     GOLD_API_KEY=goldapi-xxxxxxxxxx
+     DEFAULT_CURRENCY=USD
+     NOTIFICATION_CHANNEL=finance-alerts
+     ```
+   - Rebuild native apps after modifying `.env` because `react-native-config` loads values at build time.
 
-```sh
-bundle install
-```
+3. **iOS (macOS only)**
+   ```bash
+   cd ios
+   bundle install        # only first time
+   bundle exec pod install
+   cd ..
+   ```
 
-Then, and every time you update your native dependencies, run:
+4. **Start Metro Bundler**
+   ```bash
+   npm start
+   ```
 
-```sh
-bundle exec pod install
-```
+5. **Run the app**
+   ```bash
+   # Android
+   npm run android
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+   # iOS (requires simulator or connected device)
+   npm run ios
+   ```
 
-```sh
-# Using npm
-npm run ios
+---
 
-# OR using Yarn
-yarn ios
-```
+## Useful Scripts
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+| Command              | Description                                             |
+|----------------------|---------------------------------------------------------|
+| `npm start`          | Launch Metro bundler                                   |
+| `npm run android`    | Build & install on Android emulator/device             |
+| `npm run ios`        | Build & install on iOS simulator/device                |
+| `npm run typecheck`  | TypeScript project-wide type check                     |
+| `npm run lint`       | ESLint (configure in `package.json` when ready)        |
+| `npm test`           | Run Jest tests (snapshot/unit)                         |
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+---
 
-## Step 3: Modify your app
+## Development Notes
 
-Now that you have successfully run the app, let's make changes!
+- **Local Data**: SQLite (via `react-native-sqlite-storage`) stores budgets/expenses/savings. Gold alerts and watch zones live in repositories under `src/storage`.
+- **Security**: Sensitive payloads (biometrics, encrypted storage) rely on `react-native-biometrics` and `react-native-encrypted-storage`. Ensure you enable device security for full benefit.
+- **Gold API**: `src/services/goldApi.ts` handles latest + historical quotes. Historical API is rate limited—cache results where possible to avoid throttling.
+- **Push/Local Notifications**: Notifee powers price alerts and savings milestones. Android needs a notification channel (see `.env`); iOS needs push capabilities configured in Xcode if you enable remote notifications later.
+- **Styling**: Centralized tokens live in `src/theme`. Favor `useTheme()` for colors to support light/dark modes seamlessly.
+- **Navigation**: Root tab navigation sits in `src/navigation/RootNavigator.tsx`, with nested stacks for flows like Expenses > Details.
+- **Testing**: Placeholder tests exist under `__tests__/`. Add regression tests for regression-prone hooks (finance math, gold alerts, persistence) before big refactors.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+---
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## Troubleshooting
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- **Metro stuck / weird caching**: stop Metro, clear cache `npm start -- --reset-cache`.
+- **Android build fails on `jcenter()`**: remove deprecated repositories from `android/build.gradle` or upgrade libraries—we already patched `react-native-sqlite-storage`.
+- **“Gold API request failed”**: confirm `.env` is configured, rebuild app, and verify token via `curl` (see GoldAPI docs). Rate limits may return HTTP 429, handled gracefully in UI.
+- **Type errors after editing models**: run `npm run typecheck` to catch cross-module breaks before launching a build.
 
-## Congratulations! :tada:
+---
 
-You've successfully run and modified your React Native App. :partying_face:
+## Roadmap Ideas
 
-### Now what?
+- Advisor “chat” mode powered by local rules (no remote LLMs).
+- Receipt classification model caching for offline use.
+- Multi-currency budgeting (per category exchange rates).
+- Subscription tracking with renewal alerts.
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+---
 
-# Troubleshooting
+## License
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+This project is private/personal use. If you plan to distribute, ensure you’ve reviewed the licenses of bundled libraries (React Native, Notifee, GoldAPI terms, etc.).
 
-# Learn More
+---
 
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Happy budgeting! 💸
