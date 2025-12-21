@@ -23,6 +23,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Record package version
+        id: package_version
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+
       - name: Type check
         run: npm run typecheck
 
@@ -31,3 +35,9 @@ jobs:
 
       - name: Tests
         run: npm test -- --runInBand
+
+      - name: Attest Build Provenance
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/attest-build-provenance@v3.1.0
+        with:
+          subject-path: package-lock.json
