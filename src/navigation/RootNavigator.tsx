@@ -1,15 +1,12 @@
 import { DarkTheme as NavigationDarkTheme, DefaultTheme as NavigationLightTheme, NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useMemo } from 'react';
-import { StyleSheet, View, Text, Platform } from 'react-native';
+import { StyleSheet, View, Platform } from 'react-native';
 import DashboardScreen from '@/screens/DashboardScreen';
 import ExpensesScreen from '@/screens/ExpensesScreen';
-import BudgetScreen from '@/screens/BudgetScreen';
 import GoldTrackerScreen from '@/screens/GoldTrackerScreen';
-import SettingsScreen from '@/screens/SettingsScreen';
 import IncomeScreen from '@/screens/IncomeScreen';
 import SavingsScreen from '@/screens/SavingsScreen';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from '@/theme';
 
@@ -22,7 +19,7 @@ const brandGold = '#E6A64D';
 const brandMint = '#4ECDC4';
 
 const RootNavigator = () => {
-  const { colors, resolved } = useTheme();
+  const { resolved } = useTheme();
   const isDark = resolved === 'dark';
 
   const navTheme = useMemo(() => {
@@ -72,7 +69,7 @@ const RootNavigator = () => {
             marginTop: 4
           },
           tabBarIcon: ({ color, focused }) =>
-            renderIcon(route.name, color, focused, isDark)
+            renderIcon(route.name, color, focused)
         })}
       >
         <Tab.Screen
@@ -120,21 +117,18 @@ const getIconConfig = (route: string) => {
     case 'Home':
       return {
         icon: 'home',
-        type: 'material',
         color: '#FFFFFF',
         bgGradient: [brandBlue, '#4A69BD']
       };
     case 'Income':
       return {
         icon: 'attach-money',
-        type: 'material',
         color: brandMint,
         bgColor: 'rgba(78, 205, 196, 0.15)'
       };
     case 'Expenses':
       return {
         icon: 'receipt-long',
-        type: 'material',
         color: brandCoral,
         bgColor: 'rgba(230, 122, 122, 0.15)'
       };
@@ -148,7 +142,6 @@ const getIconConfig = (route: string) => {
     case 'Gold':
       return {
         icon: 'auto-awesome',
-        type: 'material',
         color: brandGold,
         bgColor: 'rgba(230, 166, 77, 0.15)'
       };
@@ -162,7 +155,7 @@ const getIconConfig = (route: string) => {
   }
 };
 
-const renderIcon = (route: string, color: string, focused: boolean, isDark: boolean) => {
+const renderIcon = (route: string, color: string, focused: boolean) => {
   const config = getIconConfig(route);
 
   // Home button - special floating design
@@ -191,8 +184,6 @@ const renderIcon = (route: string, color: string, focused: boolean, isDark: bool
   }
 
   // Regular tabs
-  const IconComponent = config.type === 'material' ? MaterialIcons : MaterialCommunityIcons;
-
   return (
     <View style={styles.iconContainer}>
       <View
@@ -203,7 +194,7 @@ const renderIcon = (route: string, color: string, focused: boolean, isDark: bool
           }
         ]}
       >
-        <IconComponent
+        <MaterialIcons
           name={config.icon}
           color={focused ? config.color : color}
           size={24}

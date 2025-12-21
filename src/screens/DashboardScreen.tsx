@@ -10,7 +10,6 @@ import { useIncomeSources } from '@/hooks/useIncomeSources';
 import { CORE_CATEGORIES } from '@/data/categories';
 import { IncomeCadence } from '@/models/finance';
 import { captureReceiptWithOcr } from '@/services/ocrService';
-import Card from '@/components/layout/Card';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 const cadenceLabels: Record<IncomeCadence, string> = {
@@ -22,14 +21,13 @@ const cadenceLabels: Record<IncomeCadence, string> = {
 
 const DashboardScreen = () => {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const { colors, resolved } = useTheme();
+  const { resolved } = useTheme();
   const isDark = resolved === 'dark';
   const {
     netWorth,
     savingsRate,
     monthlySpend,
     emergencyPlan,
-    buckets,
     budgets,
     monthlyIncome,
     monthlySurplus,
@@ -142,7 +140,7 @@ const DashboardScreen = () => {
           { text: 'OK', style: 'cancel' }
         ]
       );
-    } catch (error) {
+    } catch {
       Alert.alert('Camera unavailable', 'Please enable camera permissions.');
     }
   };
@@ -309,17 +307,17 @@ const DashboardScreen = () => {
             </View>
           ) : (
             topCategoryBreakdown.map((category, idx) => {
-              const colors = [brandBlue, brandCoral, brandGold];
-              const backgrounds = [accentBg, coralBg, goldBg];
+              const highlightColors = [brandBlue, brandCoral, brandGold];
+              const highlightBackgrounds = [accentBg, coralBg, goldBg];
               const iconNames = ['restaurant', 'home', 'directions-car'] as const;
-              const barColor = colors[idx % colors.length];
-              const bgColor = backgrounds[idx % backgrounds.length];
+              const barColor = highlightColors[idx % highlightColors.length];
+              const chipBackground = highlightBackgrounds[idx % highlightBackgrounds.length];
               const iconName = iconNames[idx % iconNames.length];
 
               return (
                 <View key={idx} style={styles.spendingItem}>
                   <View style={styles.spendingInfo}>
-                    <View style={[styles.categoryIcon, { backgroundColor: bgColor }]}>
+                    <View style={[styles.categoryIcon, { backgroundColor: chipBackground }]}>
                       <MaterialIcons name={iconName} size={20} color={barColor} />
                     </View>
                     <View style={styles.spendingDetails}>

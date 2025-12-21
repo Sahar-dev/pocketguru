@@ -219,7 +219,7 @@ const GoldTrackerScreen = () => {
       });
     }
     return list;
-  }, [rangeDelta, volatility, gain, gainLabel, activeZones, activeAlerts, textSecondary, colors.accent, brandMint, brandCoral]);
+  }, [rangeDelta, volatility, gain, gainLabel, activeZones, activeAlerts, textSecondary, colors.accent]);
 
   return (
     <>

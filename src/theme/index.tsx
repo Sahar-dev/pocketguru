@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, PropsWithChildren } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, PropsWithChildren, useCallback } from 'react';
 import { ActivityIndicator, View, useColorScheme } from 'react-native';
 import { darkPalette, lightPalette } from './colors';
 import { loadPreferences, savePreferences, PreferencesPayload } from '@/storage/preferences';
@@ -31,18 +31,21 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   const resolved = mode === 'system' ? system ?? 'light' : mode;
   const colors = useMemo(() => (resolved === 'dark' ? darkPalette : lightPalette), [resolved]);
 
-  const handleSetMode = (next: ThemeMode) => {
-    setMode(next);
-    if (prefs) {
-      const updated = { ...prefs, theme: next };
-      setPrefs(updated);
-      savePreferences(updated);
-    }
-  };
+  const handleSetMode = useCallback(
+    (next: ThemeMode) => {
+      setMode(next);
+      if (prefs) {
+        const updated = { ...prefs, theme: next };
+        setPrefs(updated);
+        savePreferences(updated);
+      }
+    },
+    [prefs]
+  );
 
   const value = useMemo<ThemeValue>(
     () => ({ colors, mode, resolved: resolved === 'dark' ? 'dark' : 'light', setMode: handleSetMode }),
-    [colors, mode, resolved]
+    [colors, mode, resolved, handleSetMode]
   );
 
   if (!ready) {

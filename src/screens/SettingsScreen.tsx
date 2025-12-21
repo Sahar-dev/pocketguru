@@ -31,7 +31,7 @@ const SettingsScreen = () => {
     setBusyAction('export');
     try {
       await exportFinanceSnapshot();
-    } catch (error) {
+    } catch {
       Alert.alert('Export failed', 'Unable to share the local snapshot right now.');
     } finally {
       setBusyAction(null);
@@ -53,7 +53,7 @@ const SettingsScreen = () => {
               await clearAllData();
               await seedInitialData();
               client.invalidateQueries();
-            } catch (error) {
+            } catch {
               Alert.alert('Reset failed', 'Something went wrong while clearing local data.');
             } finally {
               setBusyAction(null);

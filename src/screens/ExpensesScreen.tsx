@@ -7,8 +7,6 @@ import { useTheme } from '@/theme';
 import { v4 as uuid } from 'uuid';
 import { CORE_CATEGORIES } from '@/data/categories';
 import SelectField from '@/components/form/SelectField';
-import Card from '@/components/layout/Card';
-import ProgressBar from '@/components/charts/ProgressBar';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 // Brand colors
@@ -18,7 +16,7 @@ const brandGold = '#E6A64D';
 const brandMint = '#4ECDC4';
 
 const ExpensesScreen = () => {
-  const { colors, resolved } = useTheme();
+  const { resolved } = useTheme();
   const isDark = resolved === 'dark';
   const { expenses, addExpense, isLoading } = useExpenses();
   const [expenseModalVisible, setExpenseModalVisible] = useState(false);
