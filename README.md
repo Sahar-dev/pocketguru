@@ -1,5 +1,7 @@
 # PocketGuru
 
+![PocketGuru wordmark](assets/logo/full-logo.png)
+
 PocketGuru is a local-first personal finance companion built with **React Native 0.83** and **TypeScript**. It helps you keep tabs on budgets, expenses, savings goals, and live gold prices without sending sensitive data to third‑party clouds. The app favors calm UI cues, actionable insights, and privacy-first defaults (biometric auth, encrypted storage, offline support).
 
 ---
