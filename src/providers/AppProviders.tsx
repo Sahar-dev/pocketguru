@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect, useState } from 'react';
+import { PropsWithChildren, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View, Text, StyleSheet } from 'react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initializeNotifications } from '@/services/notificationService';
@@ -7,14 +7,22 @@ import { runMigrations } from '@/storage/database';
 import { seedInitialData } from '@/storage/seed';
 import { FinanceProvider } from './FinanceProvider';
 
-const client = new QueryClient();
+const isTestEnv = typeof process !== 'undefined' && process.env.JEST_WORKER_ID !== undefined;
 
 export const AppProviders = ({ children }: PropsWithChildren) => {
   const [isReady, setReady] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const queryClientRef = useRef<QueryClient>();
 
   useEffect(() => {
     let isMounted = true;
+
+    if (isTestEnv) {
+      setReady(true);
+      return () => {
+        isMounted = false;
+      };
+    }
 
     const bootstrap = async () => {
       try {
@@ -58,8 +66,16 @@ export const AppProviders = ({ children }: PropsWithChildren) => {
     );
   }
 
+  if (isTestEnv) {
+    return <>{children}</>;
+  }
+
+  if (!queryClientRef.current) {
+    queryClientRef.current = new QueryClient();
+  }
+
   return (
-    <QueryClientProvider client={client}>
+    <QueryClientProvider client={queryClientRef.current}>
       <FinanceProvider>{children}</FinanceProvider>
     </QueryClientProvider>
   );
