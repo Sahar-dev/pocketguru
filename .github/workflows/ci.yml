@@ -42,8 +42,8 @@ jobs:
       - name: Tests
         run: npm test -- --runInBand
 
-      - name: Attest Build Provenance
-        if: ${{ github.event_name == 'push' }}
-        uses: actions/attest-build-provenance@v3.1.0
-        with:
-          subject-path: package-lock.json
+      # - name: Attest Build Provenance
+      #   if: ${{ github.event_name == 'push' }}
+      #   uses: actions/attest-build-provenance@v3.1.0
+      #   with:
+      #     subject-path: package-lock.json
