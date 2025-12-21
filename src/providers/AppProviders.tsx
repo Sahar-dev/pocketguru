@@ -7,12 +7,14 @@ import { runMigrations } from '@/storage/database';
 import { seedInitialData } from '@/storage/seed';
 import { FinanceProvider } from './FinanceProvider';
 
-const isTestEnv = typeof process !== 'undefined' && process.env.JEST_WORKER_ID !== undefined;
+const globalProcess: { env?: Record<string, unknown> } | undefined =
+  typeof globalThis === 'object' ? (globalThis as any).process : undefined;
+const isTestEnv = globalProcess?.env?.JEST_WORKER_ID !== undefined;
 
 export const AppProviders = ({ children }: PropsWithChildren) => {
   const [isReady, setReady] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const queryClientRef = useRef<QueryClient>();
+  const queryClientRef = useRef<QueryClient | null>(null);
 
   useEffect(() => {
     let isMounted = true;
